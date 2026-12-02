@@ -5,7 +5,7 @@
 
 import React from 'react';
 import { HoveredObject, PythagoreanPantsCalculations, Point2D } from '../../types/geometry.ts';
-import { toScreen } from '../../geometry/transforms.ts';
+import { formatAdaptiveNumber, formatPoint, toScreen } from '../../geometry/transforms.ts';
 
 interface SquaresViewProps {
   calc: PythagoreanPantsCalculations;
@@ -145,7 +145,7 @@ export const SquaresView: React.FC<SquaresViewProps> = ({
                 dominantBaseline="middle"
                 className="text-xs font-mono font-semibold fill-amber-800 select-none pointer-events-none"
               >
-                Q_a = a² ({squareA.area.toFixed(1)})
+                Q_a = a² ({formatAdaptiveNumber(squareA.area, 1)})
               </text>
               <text
                 x={(pO.x + pCb.x) / 2}
@@ -154,7 +154,7 @@ export const SquaresView: React.FC<SquaresViewProps> = ({
                 dominantBaseline="middle"
                 className="text-xs font-mono font-semibold fill-amber-800 select-none pointer-events-none"
               >
-                Q_b = b² ({squareB.area.toFixed(1)})
+                Q_b = b² ({formatAdaptiveNumber(squareB.area, 1)})
               </text>
               <text
                 x={pCa.x - 8}
@@ -162,7 +162,7 @@ export const SquaresView: React.FC<SquaresViewProps> = ({
                 textAnchor="end"
                 className="text-[11px] font-mono fill-slate-500 select-none pointer-events-none"
               >
-                C_a(-a, a)
+                C_a{formatPoint(squareA.outerVertex, 1)}
               </text>
               <text
                 x={pDa.x - 8}
@@ -170,14 +170,14 @@ export const SquaresView: React.FC<SquaresViewProps> = ({
                 textAnchor="end"
                 className="text-[11px] font-mono fill-slate-500 select-none pointer-events-none"
               >
-                D_a(-a, 0)
+                D_a{formatPoint(squareA.baseVertex, 1)}
               </text>
               <text
                 x={pCb.x + 6}
                 y={pCb.y + 12}
                 className="text-[11px] font-mono fill-slate-500 select-none pointer-events-none"
               >
-                C_b(b, -b)
+                C_b{formatPoint(squareB.outerVertex, 1)}
               </text>
               <text
                 x={pDb.x - 8}
@@ -185,7 +185,7 @@ export const SquaresView: React.FC<SquaresViewProps> = ({
                 textAnchor="end"
                 className="text-[11px] font-mono fill-slate-500 select-none pointer-events-none"
               >
-                D_b(0, -b)
+                D_b{formatPoint(squareB.baseVertex, 1)}
               </text>
             </>
           )}

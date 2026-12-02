@@ -4,7 +4,7 @@
 
 **Интерактивный математический исследовательский стенд: детерминированное построение ромба на гипотенузе через направляющие диагонали квадратов на катетах («Пифагоровы штаны»)**
 
-[Русская версия](#русская-версия) · [English Version](#english-version) · [Спецификация (`MATHEMATICAL_SPEC_v1.0.md`)](docs/MATHEMATICAL_SPEC_v1.0.md) · [Математическое обоснование (`MATHEMATICAL_FOUNDATION_v1.0.md`)](docs/MATHEMATICAL_FOUNDATION_v1.0.md) · [Паспорта 9 инвариантов (`INVARIANT_PROOFS_v1.0.md`)](docs/INVARIANT_PROOFS_v1.0.md) · [Численный анализ (`NUMERICAL_ANALYSIS_v1.0.md`)](docs/NUMERICAL_ANALYSIS_v1.0.md) · [Матрица верификации (`VERIFICATION_MATRIX_v1.0.md`)](docs/VERIFICATION_MATRIX_v1.0.md) · [Архитектура (`ARCHITECTURE.md`)](docs/ARCHITECTURE.md) · [License (`MIT`)](LICENSE)
+[Русская версия](#русская-версия) · [English Version](#english-version) · [Спецификация (`MATHEMATICAL_SPEC_v1.0.md`)](docs/MATHEMATICAL_SPEC_v1.0.md) · [Каноническая нотация (`CANONICAL_GEOMETRY_CONVENTION.md`)](docs/CANONICAL_GEOMETRY_CONVENTION.md) · [Адаптивные координаты (`ADAPTIVE_COORDINATE_SYSTEM.md`)](docs/ADAPTIVE_COORDINATE_SYSTEM.md) · [Математическое обоснование (`MATHEMATICAL_FOUNDATION_v1.0.md`)](docs/MATHEMATICAL_FOUNDATION_v1.0.md) · [Паспорта 9 инвариантов (`INVARIANT_PROOFS_v1.0.md`)](docs/INVARIANT_PROOFS_v1.0.md) · [Численный анализ (`NUMERICAL_ANALYSIS_v1.0.md`)](docs/NUMERICAL_ANALYSIS_v1.0.md) · [Матрица верификации (`VERIFICATION_MATRIX_v1.0.md`)](docs/VERIFICATION_MATRIX_v1.0.md) · [Архитектура (`ARCHITECTURE.md`)](docs/ARCHITECTURE.md) · [License (`MIT`)](LICENSE)
 
 ---
 
@@ -181,19 +181,21 @@ npm run build
 npm test
 ```
 
-Команда выполняет `tsx src/tests/geometry.test.ts` и проверяет:
+Команда выполняет `geometry.test.ts`, `areaDeformation.test.ts` и `canonicalAndCoordinates.test.ts`, проверяя:
 - все 5 контрольных конфигураций и 9 масштабно-нормированных инвариантов (с допуском `1e-9`);
-- строгий входной контракт ядра (`InvalidTriangleInputError` для `0`, `< 0`, `NaN`, `±Infinity`);
+- эксперимент 05: угловую деформацию параллелограмма и ромба (`AREA-01..AREA-08`);
+- канонический адаптер `CANONICAL_OPPOSITE_SIDE_V1` (`sideA = b`, `sideB = a`, `shapeRatio = t`) с точностью `< 1e-12`;
+- адаптивную систему координат: `worldToScreen` / `screenToWorld` на масштабах `0.01..1000`, `fitViewportToBounds` для крайних масштабов (`0.003..400`), сохранение центра при ресайзе, `1-2-5 × 10^k` сетку и ручной шаг;
+- строгий входной контракт ядра (`InvalidTriangleInputError` и `InvalidCanonicalTriangleInputError`);
 - малые ($10^{-12}$, $10^{-200}$), крупные ($10^{150}$–$10^{200}$) масштабы, экстремальную асимметрию ($t = 10^{20}$) и дуальность $q(1/t) = -q(t), \; A(1/t) = A(t)$;
-- мутационные и контрпримерные тесты (fault injection) на нарушение координат, углов, диагоналей квадратов, ориентации и отрицательных подмен (`height < 0`, `d1 < 0`, `etaS < 0`);
-- дифференциальную сверку Path A (`RightTriangle` + аналитика) и координатного Path B (`CoordinatePathB`).
+- мутационные и контрпримерные тесты (fault injection) и дифференциальную сверку Path A vs Path B.
 
 ---
 
 ### 15. Ограничения модели
 
 - Конструкция определена строго для конечных положительных катетов $0 < a, b < \infty$ с закреплённым прямым углом в $O=(0,0)$; при нарушении контракта ядро выбрасывает `InvalidTriangleInputError`.
-- В UI значения катетов ограничены диапазоном $[0.2, 15]$ для читаемости чертежа, а нечисловые вводы фильтруются до вызова ядра.
+- Ползунки UI охватывают удобный диапазон $[0.5, 12]$, тогда как состояние приложения и адаптивный экран поддерживают диапазон $[10^{-4}, 10^{5}]$ и зум $[10^{-4}, 10^{6}]$ px/ед.
 - **Окно полной представимости `float64` (все 9/9 инвариантов):** $1.49 \times 10^{-154} \lesssim a, b \lesssim 1.34 \times 10^{154}$. Ниже $\sim 1.49 \times 10^{-154}$ (проверено на `1e-200`) и выше $\sim 1.34 \times 10^{154}$ (проверено на `1e200`) квадратичные площади ($S_r, S_c, a^2, b^2$) уходят в underflow (`0`) или overflow (`Infinity`), тогда как длины и углы через `Math.hypot` остаются точными.
 - **Переполнение координат и потеря мантиссы:** при $a, b \gtrsim 7.45 \times 10^{307}$ (симметр.) или $\sim 1.05 \times 10^{308}$ (асимм.) сдвинутые вершины $A'_y, B'_x$ переполняют `Number.MAX_VALUE`. При экстремальной асимметрии $t = b/a > 2^{53} \approx 9 \times 10^{15}$ сдвиг $a + c/\sqrt{2}$ в `float64` теряет вклад меньшего катета $a$.
 - Нижняя граница $\eta_S > 1/\sqrt{2}$ является пределом при $t \to 0^+$ или $t \to +\infty$ и не достигается при конечных невырожденных катетах.
@@ -401,19 +403,21 @@ npm run build
 npm test
 ```
 
-Executes `tsx src/tests/geometry.test.ts`, verifying:
+Executes `geometry.test.ts`, `areaDeformation.test.ts`, and `canonicalAndCoordinates.test.ts`, verifying:
 - all 5 control configurations and all 9 scale-normalized invariants within `1e-9` tolerance;
-- strict core input validation (`InvalidTriangleInputError` on `0`, `< 0`, `NaN`, `±Infinity`);
+- Module 05 area deformation checks (`AREA-01..AREA-08`) across parallelogram and rhombus configurations;
+- canonical opposite-side adapter (`CANONICAL_OPPOSITE_SIDE_V1`: `sideA = b`, `sideB = a`, `shapeRatio = t`) within `< 1e-12`;
+- adaptive coordinate system: `worldToScreen` / `screenToWorld` round-trips across zoom `0.01..1000`, `fitViewportToBounds` at micro (`0.003`) and macro (`400`) scales, resize center preservation, and `1-2-5 × 10^k` auto/manual grid stepping;
+- strict core input validation (`InvalidTriangleInputError` & `InvalidCanonicalTriangleInputError`);
 - small ($10^{-12}$, $10^{-200}$), large ($10^{150}$–$10^{200}$) scales, extreme asymmetry ($t = 10^{20}$), and leg-swap duality $q(1/t) = -q(t), \; A(1/t) = A(t)$;
-- fault-injection & counterexample tests on coordinates, angles, square diagonals, orientation, and negative mutations (`height < 0`, `d1 < 0`, `etaS < 0`);
-- differential Path A (`RightTriangle` + analytic) vs coordinate Path B (`CoordinatePathB`) equivalence.
+- fault-injection & differential Path A vs Path B equivalence tests.
 
 ---
 
 ### 15. Model Limitations
 
 - Valid strictly for finite positive legs $0 < a, b < \infty$ with fixed right angle at $O=(0,0)$; invalid inputs throw `InvalidTriangleInputError` in the math core.
-- Interactive UI controls clamp leg lengths to $[0.2, 15]$ for visual clarity and filter non-finite inputs before calling the core.
+- Interactive sliders span $[0.5, 12]$ for ergonomic dragging, while application state and adaptive board projection support $[10^{-4}, 10^{5}]$ leg lengths and zoom $[10^{-4}, 10^{6}]$ px/unit.
 - **Full IEEE-754 `float64` 9/9 validity window:** $1.49 \times 10^{-154} \lesssim a, b \lesssim 1.34 \times 10^{154}$. Below $\sim 1.49 \times 10^{-154}$ (tested at `1e-200`) and above $\sim 1.34 \times 10^{154}$ (tested at `1e200`), quadratic area quantities ($S_r, S_c, a^2, b^2$) underflow to `0` or overflow to `Infinity`, while lengths and angles via `Math.hypot` remain accurate.
 - **Coordinate overflow and mantissa loss:** Above $\sim 7.45 \times 10^{307}$ (symmetric) or $\sim 1.05 \times 10^{308}$ (asymmetric), shifted vertices $A'_y, B'_x$ overflow `Number.MAX_VALUE`. Under extreme asymmetry $t = b/a > 2^{53} \approx 9 \times 10^{15}$, $a + c/\sqrt{2}$ rounds to $c/\sqrt{2}$ in `float64`, losing the minor leg contribution in shifted coordinates.
 - The lower bound $\eta_S > 1/\sqrt{2}$ is an asymptotic limit as $t \to 0^+$ or $t \to +\infty$ and is never reached for finite positive legs.

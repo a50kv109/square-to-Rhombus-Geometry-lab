@@ -12,7 +12,7 @@
     "preview": "vite preview",
     "clean": "rm -rf dist server.js",
     "lint": "tsc --noEmit",
-    "test": "tsx src/tests/geometry.test.ts && tsx src/tests/areaDeformation.test.ts"
+    "test": "tsx src/tests/geometry.test.ts && tsx src/tests/areaDeformation.test.ts && tsx src/tests/canonicalAndCoordinates.test.ts"
   },
   "dependencies": {
     "@google/genai": "^2.4.0",

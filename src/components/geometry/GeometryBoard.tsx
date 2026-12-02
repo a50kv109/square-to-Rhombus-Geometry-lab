@@ -18,7 +18,16 @@ import { SquaresView } from './SquaresView.tsx';
 import { RhombusView } from './RhombusView.tsx';
 import { PythagoreanProofView } from './PythagoreanProofView.tsx';
 import { InteractivePoint } from './InteractivePoint.tsx';
-import { toScreen, toMath } from '../../geometry/transforms.ts';
+import {
+  ViewportState,
+  computeFigureBounds,
+  fitViewportToBounds,
+  panViewport,
+  preserveCenterOnResize,
+  screenToWorld,
+  worldToScreen,
+  zoomViewportAtScreenPoint,
+} from '../../geometry/transforms.ts';
 import {
   ZoomIn,
   ZoomOut,
@@ -49,6 +58,8 @@ interface GeometryBoardProps {
   t: Translations;
 }
 
+const GRID_STEP_OPTIONS = [0.01, 0.1, 0.25, 0.5, 1, 2, 5, 10, 50, 100];
+
 export const GeometryBoard: React.FC<GeometryBoardProps> = ({
   calc,
   activeModule,
@@ -70,20 +81,26 @@ export const GeometryBoard: React.FC<GeometryBoardProps> = ({
   const internalSvgRef = useRef<SVGSVGElement>(null);
   const svgRef = svgRefExternal || internalSvgRef;
 
-  const [dimensions, setDimensions] = useState({ width: 800, height: 600 });
-  const [scale, setScale] = useState(45);
-  const [originOffset, setOriginOffset] = useState<Point2D>({ x: 260, y: 440 });
+  const [viewport, setViewport] = useState<ViewportState>(() =>
+    fitViewportToBounds(
+      computeFigureBounds(calc, activeModule, showSquareHypotenuse),
+      800,
+      600
+    )
+  );
+  const didInitialFitRef = useRef(false);
 
   // Dragging states
   const [activeDrag, setActiveDrag] = useState<'A' | 'B' | 'pan' | null>(null);
-  const dragStartRef = useRef<{ clientX: number; clientY: number; origOffset: Point2D }>({
+  const dragStartRef = useRef<{ clientX: number; clientY: number; origViewport: ViewportState }>({
     clientX: 0,
     clientY: 0,
-    origOffset: { x: 260, y: 440 },
+    origViewport: viewport,
   });
 
   // Display toggles
   const [showGrid, setShowGrid] = useState(true);
+  const [manualGridStep, setManualGridStep] = useState<number | null>(null);
   const [showLabels, setShowLabels] = useState(true);
   const [showAngles, setShowAngles] = useState(true);
   const [showAltitude, setShowAltitude] = useState(true);
@@ -92,13 +109,14 @@ export const GeometryBoard: React.FC<GeometryBoardProps> = ({
   // Hovered object inspection
   const [hoveredObj, setHoveredObj] = useState<HoveredObject | null>(null);
 
+  // Measure container and preserve world center + scale across resizes
   useEffect(() => {
     if (!containerRef.current) return;
     const observer = new ResizeObserver((entries) => {
       for (const entry of entries) {
         const { width, height } = entry.contentRect;
         if (width > 0 && height > 0) {
-          setDimensions({ width, height });
+          setViewport((prev) => preserveCenterOnResize(prev, width, height));
         }
       }
     });
@@ -107,37 +125,22 @@ export const GeometryBoard: React.FC<GeometryBoardProps> = ({
   }, []);
 
   const handleFitView = useCallback(() => {
-    const minX = activeModule === 'module_triangle' ? -1 : -calc.triangle.a - 1;
-    const maxX =
-      activeModule === 'module_triangle'
-        ? calc.triangle.b + 1.5
-        : activeModule === 'module_pythagoras'
-        ? calc.triangle.a + calc.triangle.b + 1.5
-        : calc.B_prime.x + 1.5;
-    const minY = activeModule === 'module_triangle' ? -1 : -calc.triangle.b - 1;
-    const maxY =
-      activeModule === 'module_triangle'
-        ? calc.triangle.a + 1.5
-        : activeModule === 'module_pythagoras'
-        ? calc.triangle.a + calc.triangle.b + 1.5
-        : calc.A_prime.y + 1.5;
+    setViewport((prev) =>
+      fitViewportToBounds(
+        computeFigureBounds(calc, activeModule, showSquareHypotenuse),
+        prev.width,
+        prev.height
+      )
+    );
+  }, [calc, activeModule, showSquareHypotenuse]);
 
-    const mathWidth = maxX - minX;
-    const mathHeight = maxY - minY;
-
-    const fitScaleX = (dimensions.width * 0.78) / mathWidth;
-    const fitScaleY = (dimensions.height * 0.78) / mathHeight;
-    const newScale = Math.min(70, Math.max(18, Math.min(fitScaleX, fitScaleY)));
-
-    setScale(newScale);
-
-    const centerMathX = (minX + maxX) / 2;
-    const centerMathY = (minY + maxY) / 2;
-    const newOriginX = dimensions.width / 2 - centerMathX * newScale;
-    const newOriginY = dimensions.height / 2 + centerMathY * newScale;
-
-    setOriginOffset({ x: newOriginX, y: newOriginY });
-  }, [calc, dimensions, activeModule]);
+  // Fit cleanly on initial mount once container dimensions exceed 100px
+  useEffect(() => {
+    if (!didInitialFitRef.current && viewport.width > 100 && viewport.height > 100) {
+      didInitialFitRef.current = true;
+      handleFitView();
+    }
+  }, [viewport.width, viewport.height, handleFitView]);
 
   const handlePointerDownA = (e: React.PointerEvent) => {
     e.stopPropagation();
@@ -157,7 +160,7 @@ export const GeometryBoard: React.FC<GeometryBoardProps> = ({
     dragStartRef.current = {
       clientX: e.clientX,
       clientY: e.clientY,
-      origOffset: { ...originOffset },
+      origViewport: viewport,
     };
     (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
   };
@@ -168,24 +171,24 @@ export const GeometryBoard: React.FC<GeometryBoardProps> = ({
     if (activeDrag === 'pan') {
       const dx = e.clientX - dragStartRef.current.clientX;
       const dy = e.clientY - dragStartRef.current.clientY;
-      setOriginOffset({
-        x: dragStartRef.current.origOffset.x + dx,
-        y: dragStartRef.current.origOffset.y + dy,
-      });
+      setViewport(panViewport(dragStartRef.current.origViewport, dx, dy));
       return;
     }
 
     const rect = svgRef.current.getBoundingClientRect();
     const screenX = e.clientX - rect.left;
     const screenY = e.clientY - rect.top;
-    const mathP = toMath({ x: screenX, y: screenY }, originOffset, scale);
+    const mathP = screenToWorld({ x: screenX, y: screenY }, viewport);
+
+    // Scale-aware drag snap step (0.1 at standard scale ~45 px/unit; finer when zoomed in, coarser when zoomed out)
+    const snapStep = Math.pow(10, Math.floor(Math.log10(Math.max(1e-4, 10 / viewport.scale))));
+    const snap = (val: number) =>
+      Math.max(1e-4, Math.min(1e5, Math.round(val / snapStep) * snapStep));
 
     if (activeDrag === 'A') {
-      const newA = Math.max(0.5, Math.min(15, Math.round(mathP.y * 10) / 10));
-      onChangeA(newA, false);
+      onChangeA(snap(mathP.y), false);
     } else if (activeDrag === 'B') {
-      const newB = Math.max(0.5, Math.min(15, Math.round(mathP.x * 10) / 10));
-      onChangeB(newB, false);
+      onChangeB(snap(mathP.x), false);
     }
   };
 
@@ -207,37 +210,39 @@ export const GeometryBoard: React.FC<GeometryBoardProps> = ({
     e.preventDefault();
     if (!svgRef.current) return;
 
-    const zoomFactor = e.deltaY < 0 ? 1.1 : 0.9;
-    const newScale = Math.min(120, Math.max(15, scale * zoomFactor));
-
+    const zoomFactor = e.deltaY < 0 ? 1.12 : 0.89;
     const rect = svgRef.current.getBoundingClientRect();
-    const mouseX = e.clientX - rect.left;
-    const mouseY = e.clientY - rect.top;
+    const anchorScreen: Point2D = {
+      x: e.clientX - rect.left,
+      y: e.clientY - rect.top,
+    };
 
-    const newOriginX = mouseX - (mouseX - originOffset.x) * (newScale / scale);
-    const newOriginY = mouseY - (mouseY - originOffset.y) * (newScale / scale);
-
-    setScale(newScale);
-    setOriginOffset({ x: newOriginX, y: newOriginY });
+    setViewport((prev) => zoomViewportAtScreenPoint(prev, anchorScreen, zoomFactor));
   };
 
-  const pO = toScreen(calc.triangle.O, originOffset, scale);
-  const pA = toScreen(calc.triangle.A, originOffset, scale);
-  const pB = toScreen(calc.triangle.B, originOffset, scale);
+  const zoomAroundCenter = (factor: number) => {
+    setViewport((prev) =>
+      zoomViewportAtScreenPoint(prev, { x: prev.width / 2, y: prev.height / 2 }, factor)
+    );
+  };
+
+  const pO = worldToScreen(calc.triangle.O, viewport);
+  const pA = worldToScreen(calc.triangle.A, viewport);
+  const pB = worldToScreen(calc.triangle.B, viewport);
 
   const isPantsOrExp = activeModule === 'module_pants' || activeModule === 'module_experiments';
 
   return (
     <div
       ref={containerRef}
-      className="relative w-full h-full min-h-[400px] bg-slate-50 overflow-hidden select-none flex flex-col"
+      className="relative w-full h-full min-h-[260px] lg:min-h-[400px] bg-slate-50 overflow-hidden select-none flex flex-col"
     >
       {/* Board Top Toolbar */}
       <div className="absolute top-3 left-3 right-3 z-10 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
         {/* Contextual Left Toolbar: Layer selector for Pants, Proof selector for Pythagoras */}
         {isPantsOrExp && (
-          <div className="flex items-center gap-1 p-1 bg-white/92 backdrop-blur-md rounded-lg border border-slate-200/90 shadow-xs pointer-events-auto">
-            <span className="text-[11px] font-semibold text-slate-500 px-2 flex items-center gap-1">
+          <div className="flex flex-wrap items-center gap-1 p-1 bg-white/92 backdrop-blur-md rounded-lg border border-slate-200/90 shadow-xs pointer-events-auto max-w-full">
+            <span className="text-[11px] font-semibold text-slate-500 px-2 flex items-center gap-1 whitespace-nowrap shrink-0">
               <Layers className="w-3.5 h-3.5 text-slate-400" /> {t.board.layers}
             </span>
             {(['all', 'L1', 'L2', 'L3'] as const).map((layer) => (
@@ -302,8 +307,8 @@ export const GeometryBoard: React.FC<GeometryBoardProps> = ({
           </div>
         )}
 
-        {/* Visibility Toggles & Zoom Deck */}
-        <div className="flex items-center gap-1 p-1 bg-white/92 backdrop-blur-md rounded-lg border border-slate-200/90 shadow-xs pointer-events-auto ml-auto">
+        {/* Visibility Toggles & Adaptive Zoom Deck */}
+        <div className="flex flex-wrap items-center gap-1 p-1 bg-white/92 backdrop-blur-md rounded-lg border border-slate-200/90 shadow-xs pointer-events-auto ml-auto max-w-full">
           <button
             onClick={() => setShowGrid(!showGrid)}
             className={`px-2 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
@@ -312,6 +317,29 @@ export const GeometryBoard: React.FC<GeometryBoardProps> = ({
           >
             {t.board.grid}
           </button>
+
+          <label
+            className="flex items-center gap-1 px-1 text-[10px] text-slate-500 whitespace-nowrap shrink-0"
+            title={t.board.gridStep}
+          >
+            <span>{t.board.gridStep}</span>
+            <select
+              aria-label={t.board.gridStep}
+              className="rounded border border-slate-200 bg-white px-1 py-0.5 text-[10px] font-mono text-slate-700"
+              value={manualGridStep ?? 'auto'}
+              onChange={(e) =>
+                setManualGridStep(e.target.value === 'auto' ? null : Number(e.target.value))
+              }
+            >
+              <option value="auto">{t.board.gridAuto}</option>
+              {GRID_STEP_OPTIONS.map((step) => (
+                <option key={step} value={step}>
+                  {step}
+                </option>
+              ))}
+            </select>
+          </label>
+
           <button
             onClick={() => setShowLabels(!showLabels)}
             className={`px-2 py-1 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 ${
@@ -354,33 +382,30 @@ export const GeometryBoard: React.FC<GeometryBoardProps> = ({
           <div className="w-px h-4 bg-slate-200 mx-0.5" />
 
           <button
-            onClick={() => setScale((s) => Math.min(120, s * 1.15))}
+            onClick={() => zoomAroundCenter(1.18)}
             className="p-1 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded"
-            title="+"
+            title={t.board.zoomInTitle}
           >
             <ZoomIn className="w-4 h-4" />
           </button>
           <button
-            onClick={() => setScale((s) => Math.max(15, s * 0.85))}
+            onClick={() => zoomAroundCenter(0.85)}
             className="p-1 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded"
-            title="-"
+            title={t.board.zoomOutTitle}
           >
             <ZoomOut className="w-4 h-4" />
           </button>
           <button
             onClick={handleFitView}
             className="p-1 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded"
-            title="Fit View"
+            title={t.board.fitViewTitle}
           >
             <Maximize2 className="w-4 h-4" />
           </button>
           <button
-            onClick={() => {
-              setScale(45);
-              setOriginOffset({ x: 260, y: 440 });
-            }}
+            onClick={handleFitView}
             className="p-1 text-slate-600 hover:text-slate-900 hover:bg-slate-100 rounded"
-            title="Reset View"
+            title={t.board.resetViewTitle}
           >
             <RotateCcw className="w-4 h-4" />
           </button>
@@ -418,10 +443,11 @@ export const GeometryBoard: React.FC<GeometryBoardProps> = ({
         onWheel={handleWheel}
       >
         <CoordinateGrid
-          width={dimensions.width}
-          height={dimensions.height}
-          origin={originOffset}
-          scale={scale}
+          width={viewport.width}
+          height={viewport.height}
+          origin={viewport.origin}
+          scale={viewport.scale}
+          gridStep={manualGridStep}
           showGrid={showGrid}
           showAxes={true}
         />
@@ -429,8 +455,8 @@ export const GeometryBoard: React.FC<GeometryBoardProps> = ({
         {activeModule === 'module_pythagoras' && (
           <PythagoreanProofView
             calc={calc}
-            origin={originOffset}
-            scale={scale}
+            origin={viewport.origin}
+            scale={viewport.scale}
             proofVariant={proofVariant}
             showProofLines={true}
             onHoverObject={setHoveredObj}
@@ -441,8 +467,8 @@ export const GeometryBoard: React.FC<GeometryBoardProps> = ({
           <>
             <SquaresView
               calc={calc}
-              origin={originOffset}
-              scale={scale}
+              origin={viewport.origin}
+              scale={viewport.scale}
               showSquares={true}
               showDiagonals={showDiagonals}
               showGuidingRays={showDiagonals}
@@ -453,8 +479,8 @@ export const GeometryBoard: React.FC<GeometryBoardProps> = ({
 
             <RhombusView
               calc={calc}
-              origin={originOffset}
-              scale={scale}
+              origin={viewport.origin}
+              scale={viewport.scale}
               showRhombus={true}
               showDiagonals={showDiagonals}
               showHeight={showAltitude && highlightLayer !== 'L1' && highlightLayer !== 'L2'}
@@ -469,15 +495,15 @@ export const GeometryBoard: React.FC<GeometryBoardProps> = ({
 
         <RightTriangleView
           triangle={calc.triangle}
-          origin={originOffset}
-          scale={scale}
+          origin={viewport.origin}
+          scale={viewport.scale}
           showLabels={showLabels}
           showAngles={showAngles}
           showAltitude={activeModule === 'module_triangle' && showAltitude}
           onHoverObject={setHoveredObj}
         />
 
-        {/* Fixed Origin Vertex O */}
+        {/* Fixed Origin Vertex O (Canonical C) */}
         <circle
           cx={pO.x}
           cy={pO.y}
@@ -489,8 +515,9 @@ export const GeometryBoard: React.FC<GeometryBoardProps> = ({
           onPointerEnter={() =>
             setHoveredObj({
               id: 'vertex-O',
-              title: 'Вершина O (Прямой угол 90°)',
-              details: 'Фиксированное начало координат (0, 0). Гарантирует сохранение прямого угла.',
+              title: 'Вершина O ≡ C_canon (Прямой угол 90°)',
+              details:
+                'Фиксированное начало координат (0, 0). В каноне обозначается C (γ = 90°).',
               category: 'vertex',
             })
           }
@@ -528,7 +555,7 @@ export const GeometryBoard: React.FC<GeometryBoardProps> = ({
 
       {/* Bottom Board HUD: Hover Inspector + Drag Hint */}
       <div className="absolute bottom-3 left-3 right-3 z-10 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
-        <div className="flex items-center gap-2 bg-white/90 backdrop-blur-md px-3 py-1.5 rounded-lg border border-slate-200 text-xs text-slate-600 shadow-xs">
+        <div className="hidden sm:flex items-center gap-2 bg-white/90 backdrop-blur-md px-3 py-1.5 rounded-lg border border-slate-200 text-xs text-slate-600 shadow-xs">
           <Compass className="w-3.5 h-3.5 text-blue-600 shrink-0" />
           <span>{t.board.dragHint}</span>
         </div>

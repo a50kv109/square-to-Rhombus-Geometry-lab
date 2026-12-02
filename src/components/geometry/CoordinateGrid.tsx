@@ -5,12 +5,14 @@
 
 import React from 'react';
 import { Point2D } from '../../types/geometry.ts';
+import { formatGridTick, selectAdaptiveGridStep } from '../../geometry/transforms.ts';
 
 interface CoordinateGridProps {
   width: number;
   height: number;
   origin: Point2D;
   scale: number;
+  gridStep?: number | null;
   showGrid?: boolean;
   showAxes?: boolean;
 }
@@ -20,33 +22,29 @@ export const CoordinateGrid: React.FC<CoordinateGridProps> = ({
   height,
   origin,
   scale,
+  gridStep = null,
   showGrid = true,
   showAxes = true,
 }) => {
-  // Determine suitable grid unit step based on zoom level
-  const minPixelsPerUnit = 30;
-  let unit = 1;
-  if (scale < minPixelsPerUnit) {
-    unit = scale < 15 ? 5 : 2;
-  } else if (scale > 120) {
-    unit = 0.5;
-  }
+  const { displayedUnit, stepPx } = selectAdaptiveGridStep(scale, width, height, gridStep, 30, 120);
 
-  const stepPx = unit * scale;
-
-  // Grid lines
   const lines: React.ReactNode[] = [];
   const labels: React.ReactNode[] = [];
 
-  if (showGrid) {
-    // Vertical grid lines
-    const startX = origin.x % stepPx;
-    for (let x = startX; x < width; x += stepPx) {
-      const mathX = Math.round(((x - origin.x) / scale) * 100) / 100;
-      const isAxis = Math.abs(x - origin.x) < 0.5;
+  if (showGrid && Number.isFinite(stepPx) && stepPx > 0) {
+    // Vertical grid lines (index-based to handle origin < 0 and avoid float drift)
+    const minWorldX = (0 - origin.x) / scale;
+    const maxWorldX = (width - origin.x) / scale;
+    const kxStart = Math.ceil(minWorldX / displayedUnit);
+    const kxEnd = Math.floor(maxWorldX / displayedUnit);
+
+    for (let k = kxStart; k <= kxEnd; k++) {
+      const mathX = k * displayedUnit;
+      const x = origin.x + mathX * scale;
+      const isAxis = k === 0;
       lines.push(
         <line
-          key={`v-${x}`}
+          key={`v-${k}`}
           x1={x}
           y1={0}
           x2={x}
@@ -56,29 +54,35 @@ export const CoordinateGrid: React.FC<CoordinateGridProps> = ({
           strokeDasharray={isAxis ? undefined : '2,2'}
         />
       );
-      if (!isAxis && Math.abs(mathX) > 0.01) {
+      if (!isAxis) {
+        const label = formatGridTick(mathX, displayedUnit);
         labels.push(
           <text
-            key={`lbl-x-${x}`}
+            key={`lbl-x-${k}`}
             x={x}
             y={Math.min(height - 10, Math.max(16, origin.y + 14))}
             textAnchor="middle"
             className="text-[10px] font-mono fill-slate-400 select-none pointer-events-none"
           >
-            {mathX}
+            {label}
           </text>
         );
       }
     }
 
-    // Horizontal grid lines
-    const startY = origin.y % stepPx;
-    for (let y = startY; y < height; y += stepPx) {
-      const mathY = Math.round(((origin.y - y) / scale) * 100) / 100;
-      const isAxis = Math.abs(y - origin.y) < 0.5;
+    // Horizontal grid lines (SVG y grows downward, so mathY = (origin.y - y) / scale)
+    const minWorldY = (origin.y - height) / scale;
+    const maxWorldY = origin.y / scale;
+    const kyStart = Math.ceil(minWorldY / displayedUnit);
+    const kyEnd = Math.floor(maxWorldY / displayedUnit);
+
+    for (let k = kyStart; k <= kyEnd; k++) {
+      const mathY = k * displayedUnit;
+      const y = origin.y - mathY * scale;
+      const isAxis = k === 0;
       lines.push(
         <line
-          key={`h-${y}`}
+          key={`h-${k}`}
           x1={0}
           y1={y}
           x2={width}
@@ -88,16 +92,17 @@ export const CoordinateGrid: React.FC<CoordinateGridProps> = ({
           strokeDasharray={isAxis ? undefined : '2,2'}
         />
       );
-      if (!isAxis && Math.abs(mathY) > 0.01) {
+      if (!isAxis) {
+        const label = formatGridTick(mathY, displayedUnit);
         labels.push(
           <text
-            key={`lbl-y-${y}`}
-            x={Math.max(12, Math.min(width - 24, origin.x - 8))}
+            key={`lbl-y-${k}`}
+            x={Math.max(26, Math.min(width - 8, origin.x - 8))}
             y={y + 3}
             textAnchor="end"
             className="text-[10px] font-mono fill-slate-400 select-none pointer-events-none"
           >
-            {mathY}
+            {label}
           </text>
         );
       }
@@ -105,7 +110,7 @@ export const CoordinateGrid: React.FC<CoordinateGridProps> = ({
   }
 
   return (
-    <g className="coordinate-grid">
+    <g className="coordinate-grid" data-grid-step={displayedUnit}>
       {lines}
       {showAxes && (
         <>
@@ -127,10 +132,14 @@ export const CoordinateGrid: React.FC<CoordinateGridProps> = ({
             stroke="#64748b"
             strokeWidth={1.5}
           />
-          {/* Origin Label */}
+          {/* Origin Label (anchored in Quadrant III to clear Qa, Qb, and triangle) */}
           <text
-            x={origin.x - 10}
-            y={origin.y + 15}
+            x={origin.x - 8}
+            y={origin.y + 16}
+            textAnchor="end"
+            stroke="#f8fafc"
+            strokeWidth="3"
+            style={{ paintOrder: 'stroke' }}
             className="text-xs font-mono font-semibold fill-slate-600 select-none pointer-events-none"
           >
             O (0,0)
@@ -138,13 +147,13 @@ export const CoordinateGrid: React.FC<CoordinateGridProps> = ({
           {/* Axis Labels */}
           <text
             x={width - 20}
-            y={origin.y - 8}
+            y={Math.min(height - 10, Math.max(16, origin.y - 8))}
             className="text-xs font-mono font-bold fill-slate-600 select-none pointer-events-none"
           >
             +X
           </text>
           <text
-            x={origin.x + 8}
+            x={Math.max(8, Math.min(width - 24, origin.x + 8))}
             y={20}
             className="text-xs font-mono font-bold fill-slate-600 select-none pointer-events-none"
           >

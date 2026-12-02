@@ -8,7 +8,8 @@ import { PythagoreanPantsCalculations, DisplayMode } from '../../types/geometry.
 import { Translations } from '../../i18n/translations.ts';
 import { MetricCard } from '../common/MetricCard.tsx';
 import { MathFormula } from '../common/MathFormula.tsx';
-import { formatPoint } from '../../geometry/transforms.ts';
+import { formatAdaptiveNumber, formatPoint } from '../../geometry/transforms.ts';
+import { toCanonicalFromPants } from '../../canonical/index.ts';
 import {
   GraduationCap,
   FlaskConical,
@@ -31,9 +32,11 @@ export const ResearchPanel: React.FC<ResearchPanelProps> = ({
   t,
 }) => {
   const [showCoordinates, setShowCoordinates] = useState(false);
+  const [showCanonical, setShowCanonical] = useState(false);
   const [showLayersExplanation, setShowLayersExplanation] = useState(false);
 
   const { triangle, A_prime, B_prime } = calc;
+  const canonical = toCanonicalFromPants(calc);
 
   let stateTitle = t.research.symState;
   let stateDesc = t.research.symDesc;
@@ -285,6 +288,44 @@ export const ResearchPanel: React.FC<ResearchPanelProps> = ({
             <div>C_a = {formatPoint(calc.squareA.outerVertex)}</div>
             <div>D_a = {formatPoint(calc.squareA.baseVertex)}</div>
             <div>C_b = {formatPoint(calc.squareB.outerVertex)}</div>
+          </div>
+        )}
+      </div>
+
+      {/* Collapsible Canonical Geometry Convention Adapter (CANONICAL_OPPOSITE_SIDE_V1) */}
+      <div className="pt-2 border-t border-slate-100">
+        <button
+          onClick={() => setShowCanonical(!showCanonical)}
+          className="w-full flex items-center justify-between text-xs font-semibold text-slate-700 hover:text-slate-900 py-1"
+        >
+          <span>{t.research.canonicalNotation}</span>
+          {showCanonical ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+        </button>
+
+        {showCanonical && (
+          <div className="mt-2 p-2.5 bg-slate-50 rounded-lg border border-slate-200/70 space-y-1.5 text-[11px] font-mono text-slate-700">
+            <div className="flex justify-between gap-2">
+              <span className="text-slate-500 font-sans">Вершина прямого угла:</span>
+              <span>C ≡ O = {formatPoint(canonical.triangle.vertexC)}</span>
+            </div>
+            <div className="flex justify-between gap-2">
+              <span className="text-slate-500 font-sans">sideA (|BC|, напротив A):</span>
+              <span>{formatAdaptiveNumber(canonical.triangle.sideA, 4)} (= b)</span>
+            </div>
+            <div className="flex justify-between gap-2">
+              <span className="text-slate-500 font-sans">sideB (|AC|, напротив B):</span>
+              <span>{formatAdaptiveNumber(canonical.triangle.sideB, 4)} (= a)</span>
+            </div>
+            <div className="flex justify-between gap-2">
+              <span className="text-slate-500 font-sans">sideC (|AB|, гипотенуза):</span>
+              <span>{formatAdaptiveNumber(canonical.triangle.sideC, 4)} (= c)</span>
+            </div>
+            <div className="flex justify-between gap-2 border-t border-slate-200/60 pt-1">
+              <span className="text-slate-500 font-sans">shapeRatio (ρ = sideA/sideB):</span>
+              <span className="font-bold text-indigo-700">
+                {formatAdaptiveNumber(canonical.triangle.shapeRatio, 4)} (= t)
+              </span>
+            </div>
           </div>
         )}
       </div>

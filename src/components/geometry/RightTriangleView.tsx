@@ -5,7 +5,7 @@
 
 import React from 'react';
 import { HoveredObject, Point2D, RightTriangleCalculations } from '../../types/geometry.ts';
-import { toScreen } from '../../geometry/transforms.ts';
+import { formatAdaptiveNumber, toScreen } from '../../geometry/transforms.ts';
 
 interface RightTriangleViewProps {
   triangle: RightTriangleCalculations;
@@ -78,8 +78,8 @@ export const RightTriangleView: React.FC<RightTriangleViewProps> = ({
         onPointerEnter={() =>
           onHoverObject?.({
             id: 'triangle-OAB',
-            title: 'Прямоугольный треугольник OAB',
-            details: `Катеты a=${triangle.a.toFixed(2)}, b=${triangle.b.toFixed(2)}, гипотенуза c=${triangle.c.toFixed(3)}, S=${triangle.area.toFixed(2)}`,
+            title: 'Прямоугольный треугольник OAB (канон. CAB)',
+            details: `a=|OA|=${formatAdaptiveNumber(triangle.a, 2)} (sideB), b=|OB|=${formatAdaptiveNumber(triangle.b, 2)} (sideA), c=${formatAdaptiveNumber(triangle.c, 3)}, S=${formatAdaptiveNumber(triangle.area, 2)}`,
             category: 'polygon',
           })
         }
@@ -131,8 +131,8 @@ export const RightTriangleView: React.FC<RightTriangleViewProps> = ({
         onPointerEnter={() =>
           onHoverObject?.({
             id: 'leg-a',
-            title: 'Вертикальный катет OA',
-            details: `Длина a = ${triangle.a.toFixed(3)} ед. · Проекция на гипотенузу c_a = ${triangle.projectionA.toFixed(3)}`,
+            title: 'Вертикальный катет OA (канон. sideB, напротив B)',
+            details: `Длина a = ${formatAdaptiveNumber(triangle.a, 3)} ед. · Проекция c_a = ${formatAdaptiveNumber(triangle.projectionA, 3)}`,
             category: 'segment',
           })
         }
@@ -149,8 +149,8 @@ export const RightTriangleView: React.FC<RightTriangleViewProps> = ({
         onPointerEnter={() =>
           onHoverObject?.({
             id: 'leg-b',
-            title: 'Горизонтальный катет OB',
-            details: `Длина b = ${triangle.b.toFixed(3)} ед. · Проекция на гипотенузу c_b = ${triangle.projectionB.toFixed(3)}`,
+            title: 'Горизонтальный катет OB (канон. sideA, напротив A)',
+            details: `Длина b = ${formatAdaptiveNumber(triangle.b, 3)} ед. · Проекция c_b = ${formatAdaptiveNumber(triangle.projectionB, 3)}`,
             category: 'segment',
           })
         }
@@ -167,8 +167,8 @@ export const RightTriangleView: React.FC<RightTriangleViewProps> = ({
         onPointerEnter={() =>
           onHoverObject?.({
             id: 'hypotenuse-c',
-            title: 'Гипотенуза AB',
-            details: `Длина c = √(a²+b²) = ${triangle.c.toFixed(3)} ед. · Задаёт длину всех сторон ромба`,
+            title: 'Гипотенуза AB (канон. sideC, напротив C≡O)',
+            details: `Длина c = √(a²+b²) = ${formatAdaptiveNumber(triangle.c, 3)} ед. · Задаёт длину всех сторон ромба`,
             category: 'segment',
           })
         }
@@ -208,7 +208,7 @@ export const RightTriangleView: React.FC<RightTriangleViewProps> = ({
             dominantBaseline="middle"
             className="text-xs font-mono font-bold fill-blue-700 select-none pointer-events-none"
           >
-            a = {triangle.a.toFixed(2)}
+            a = {formatAdaptiveNumber(triangle.a, 2)}
           </text>
 
           <text
@@ -217,7 +217,7 @@ export const RightTriangleView: React.FC<RightTriangleViewProps> = ({
             textAnchor="middle"
             className="text-xs font-mono font-bold fill-blue-700 select-none pointer-events-none"
           >
-            b = {triangle.b.toFixed(2)}
+            b = {formatAdaptiveNumber(triangle.b, 2)}
           </text>
 
           <text
@@ -225,7 +225,7 @@ export const RightTriangleView: React.FC<RightTriangleViewProps> = ({
             y={(pA.y + pB.y) / 2 - 8}
             className="text-xs font-mono font-bold fill-indigo-700 select-none pointer-events-none"
           >
-            c = {triangle.c.toFixed(2)}
+            c = {formatAdaptiveNumber(triangle.c, 2)}
           </text>
         </>
       )}

@@ -7,6 +7,8 @@ import React from 'react';
 import { PythagoreanPantsCalculations } from '../../types/geometry.ts';
 import { MetricCard } from '../common/MetricCard.tsx';
 import { MathFormula } from '../common/MathFormula.tsx';
+import { toCanonicalFromRightTriangle } from '../../canonical/index.ts';
+import { formatAdaptiveNumber } from '../../geometry/transforms.ts';
 
 interface ModuleRightTriangleProps {
   calc: PythagoreanPantsCalculations;
@@ -14,16 +16,23 @@ interface ModuleRightTriangleProps {
 
 export const ModuleRightTriangle: React.FC<ModuleRightTriangleProps> = ({ calc }) => {
   const { triangle } = calc;
+  const canonicalTri = toCanonicalFromRightTriangle(triangle);
 
   return (
     <div className="space-y-4">
       {/* Intro info card */}
-      <div className="p-3.5 bg-blue-50/60 rounded-xl border border-blue-100 text-xs text-slate-700 space-y-1">
-        <h4 className="font-bold text-blue-900">Модуль 01: Прямоугольный треугольник OAB</h4>
+      <div className="p-3.5 bg-blue-50/60 rounded-xl border border-blue-100 text-xs text-slate-700 space-y-1.5">
+        <h4 className="font-bold text-blue-900">Модуль 01: Прямоугольный треугольник OAB (канон. CAB)</h4>
         <p>
           Исследование метрических соотношений, углов, высоты и проекций катетов на гипотенузу.
-          Вершина <strong>O(0,0)</strong> фиксирует прямой угол 90°.
+          Вершина <strong>O(0,0) ≡ C(0,0)</strong> фиксирует прямой угол 90°.
         </p>
+        <div className="text-[11px] font-mono text-blue-900/90 bg-white/70 px-2 py-1 rounded border border-blue-100 flex flex-wrap gap-x-3 gap-y-0.5">
+          <span>sideA(|BC|)=b={formatAdaptiveNumber(canonicalTri.sideA, 3)}</span>
+          <span>sideB(|AC|)=a={formatAdaptiveNumber(canonicalTri.sideB, 3)}</span>
+          <span>sideC=c={formatAdaptiveNumber(canonicalTri.sideC, 3)}</span>
+          <span>ρ=sideA/sideB={formatAdaptiveNumber(canonicalTri.shapeRatio, 3)}</span>
+        </div>
       </div>
 
       {/* Metrics */}

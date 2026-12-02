@@ -83,8 +83,9 @@ export default function App() {
   );
 
   const clampVal = (val: number) => {
-    if (!Number.isFinite(val)) return 1;
-    return Math.max(0.2, Math.min(15, Math.round(val * 100) / 100));
+    if (!Number.isFinite(val) || val <= 0) return 1;
+    const bounded = Math.max(1e-4, Math.min(1e5, val));
+    return Number(bounded.toPrecision(6));
   };
 
   const handleChangeA = useCallback(

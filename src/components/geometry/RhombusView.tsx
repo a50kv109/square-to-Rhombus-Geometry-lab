@@ -5,7 +5,7 @@
 
 import React from 'react';
 import { HoveredObject, PythagoreanPantsCalculations, Point2D } from '../../types/geometry.ts';
-import { toScreen, formatPoint } from '../../geometry/transforms.ts';
+import { toScreen, formatPoint, formatAdaptiveNumber } from '../../geometry/transforms.ts';
 
 interface RhombusViewProps {
   calc: PythagoreanPantsCalculations;
@@ -180,7 +180,7 @@ export const RhombusView: React.FC<RhombusViewProps> = ({
             isSymmetric ? 'fill-emerald-900' : 'fill-purple-900'
           }`}
         >
-          S_r = {calc.areaRhombus.toFixed(2)}
+          S_r = {formatAdaptiveNumber(calc.areaRhombus, 2)}
         </text>
       )}
 
@@ -236,7 +236,7 @@ export const RhombusView: React.FC<RhombusViewProps> = ({
                 y={(pA.y + pB_prime.y) / 2 + 14}
                 className="text-[10px] font-mono font-semibold fill-pink-600 select-none pointer-events-none"
               >
-                d₁={calc.d1.toFixed(2)}
+                d₁={formatAdaptiveNumber(calc.d1, 2)}
               </text>
               <text
                 x={(pB.x + pA_prime.x) / 2 - 10}
@@ -244,7 +244,7 @@ export const RhombusView: React.FC<RhombusViewProps> = ({
                 textAnchor="end"
                 className="text-[10px] font-mono font-semibold fill-cyan-700 select-none pointer-events-none"
               >
-                d₂={calc.d2.toFixed(2)}
+                d₂={formatAdaptiveNumber(calc.d2, 2)}
               </text>
             </>
           )}
@@ -291,7 +291,7 @@ export const RhombusView: React.FC<RhombusViewProps> = ({
               textAnchor="end"
               className="text-[10px] font-mono font-bold fill-rose-600 select-none pointer-events-none"
             >
-              h_r={calc.height.toFixed(2)}
+              h_r={formatAdaptiveNumber(calc.height, 2)}
             </text>
           )}
         </g>

@@ -25,12 +25,14 @@ The repository enforces a strict separation between the **pure analytical comput
 ├── LICENSE                        # MIT License
 ├── README.md                      # Bilingual scientific-engineering documentation (RU + EN)
 ├── docs/
-│   ├── MATHEMATICAL_SPEC_v1.0.md       # Formal mathematical model, 9 invariants, float64 boundaries
-│   ├── MATHEMATICAL_FOUNDATION_v1.0.md # Axiomatics, Theorems 1–6 proofs, Path A/B independence audit
-│   ├── INVARIANT_PROOFS_v1.0.md        # 11-point mathematical passports for all 9 invariants
-│   ├── NUMERICAL_ANALYSIS_v1.0.md      # IEEE-754 float64 limits, conditioning & stabilization
-│   ├── VERIFICATION_MATRIX_v1.0.md     # Consolidated verification status table
-│   └── ARCHITECTURE.md                 # Computational & UI architecture (this document)
+│   ├── MATHEMATICAL_SPEC_v1.0.md            # Formal mathematical model, 9 invariants, float64 boundaries
+│   ├── MATHEMATICAL_FOUNDATION_v1.0.md      # Axiomatics, Theorems 1–6 proofs, Path A/B independence audit
+│   ├── INVARIANT_PROOFS_v1.0.md             # 11-point mathematical passports for all 9 invariants
+│   ├── NUMERICAL_ANALYSIS_v1.0.md           # IEEE-754 float64 limits, conditioning & stabilization
+│   ├── VERIFICATION_MATRIX_v1.0.md          # Consolidated verification status table
+│   ├── CANONICAL_GEOMETRY_CONVENTION.md     # CANONICAL_OPPOSITE_SIDE_V1 adapter & mapping spec
+│   ├── ADAPTIVE_COORDINATE_SYSTEM.md        # ViewportState, 1-2-5 grid & resize invariance spec
+│   └── ARCHITECTURE.md                      # Computational & UI architecture (this document)
 └── src/
     ├── App.tsx                    # Root state coordinator, Undo/Redo history, snapshot export, modals
     ├── main.tsx                   # React root mount
@@ -39,16 +41,22 @@ The repository enforces a strict separation between the **pure analytical comput
     │   └── geometry.ts            # Shared TypeScript interfaces & calculation contracts
     ├── i18n/
     │   └── translations.ts        # Multi-language dictionary (ru, uk, en)
+    ├── canonical/                 # Canonical Opposite-Side Adapter Layer (CANONICAL_OPPOSITE_SIDE_V1)
+    │   ├── index.ts               # Public exports
+    │   ├── types.ts               # CanonicalRightTriangle, CanonicalSquareToRhombusModel, SemanticMap
+    │   ├── canonicalTriangle.ts   # Pure canonical triangle & Square-to-Rhombus builder
+    │   └── legacyMapping.ts       # Bidirectional vertex-preserving adapter & equivalence verifier
     ├── math/                      # PURE COMPUTATIONAL CORE (React/SVG-independent)
     │   ├── inputValidation.ts     # Strict finite positive leg contract (InvalidTriangleInputError)
     │   ├── RightTriangle.ts       # Layer L1: triangle OAB, angles α/β, altitude hc, projections
     │   ├── SquareConstruction.ts  # Layers L1–L2: exterior squares Qa, Qb & universal vector e
     │   ├── PythagoreanPants.ts    # Layer L3: rhombus ABB'A', diagonals, heights, q, A, ηS, ηL
+    │   ├── AreaDeformation.ts     # Module 05: angular area deformation S = a·b·sin(θ) & AREA-01..08
     │   ├── CoordinatePathB.ts     # Vector/coordinate path (independent of RightTriangle/trig; shares SquareConstruction)
     │   ├── GeometryValidators.ts  # 9 scale-normalized invariant checks against tolerance 1e-9 (with >0 finite guards)
     │   └── presets.ts             # 8 benchmark & classical configurations
     ├── geometry/
-    │   └── transforms.ts          # Cartesian <-> SVG screen coordinate transforms (toScreen, toMath)
+    │   └── transforms.ts          # ViewportState, worldToScreen/screenToWorld, fitViewportToBounds, 1-2-5 grid & resize helpers
     ├── components/
     │   ├── common/
     │   │   ├── Header.tsx         # Top 3-zone bar & mobile module tabs
@@ -56,26 +64,29 @@ The repository enforces a strict separation between the **pure analytical comput
     │   │   ├── MathFormula.tsx    # KaTeX LaTeX formula renderer
     │   │   └── MetricCard.tsx     # Tabular-numeric metric card
     │   ├── geometry/
-    │   │   ├── GeometryBoard.tsx  # Interactive SVG canvas, pan/zoom, layer toggles, hover HUD
-    │   │   ├── CoordinateGrid.tsx # Adaptive grid lines & Cartesian axes
+    │   │   ├── GeometryBoard.tsx  # Interactive SVG canvas, adaptive pan/zoom, manual/auto grid, hover HUD
+    │   │   ├── CoordinateGrid.tsx # Scale-adaptive 1-2-5 x 10^k grid lines & Cartesian axes
     │   │   ├── InteractivePoint.tsx # Axis-constrained draggable vertices A & B
     │   │   ├── RightTriangleView.tsx # Triangle OAB, angle arcs α/β, altitude hc
     │   │   ├── SquaresView.tsx    # Squares Qa, Qb, designated diagonals DaA/DbB, guiding rays
     │   │   ├── RhombusView.tsx    # Rhombus ABB'A', arcs φ, height hr, diagonals d1/d2, Sc overlay
     │   │   └── PythagoreanProofView.tsx # Module 02 proofs: Euclid I.47 & (a+b)² dissection
     │   ├── modules/
-    │   │   ├── ModuleRightTriangle.tsx      # Module 01 metrics & trig ratios
+    │   │   ├── ModuleRightTriangle.tsx      # Module 01 metrics, trig ratios & canonical correspondence
     │   │   ├── ModulePythagoreanTheorem.tsx # Module 02 area balance & Euclid breakdown
-    │   │   └── ModuleExperiments.tsx        # Module 04 live SVG plots of q(t), A(t), ηS(t)
+    │   │   ├── ModuleExperiments.tsx        # Module 04 live SVG plots of q(t), A(t), ηS(t)
+    │   │   └── ModuleAreaDeformation.tsx    # Module 05 parallelogram/rhombus area deformation
     │   └── panels/
     │       ├── ControlsPanel.tsx  # Synchronized sliders, numeric inputs, presets, symmetry sweep
-    │       ├── ResearchPanel.tsx  # School/Research modes, q-gauge, formulas, coordinates, layers
+    │       ├── ResearchPanel.tsx  # School/Research modes, q-gauge, formulas, coordinates, canonical adapter, layers
     │       ├── InvariantsPanel.tsx # Live status & delta display for all 9 invariants
     │       ├── ComparisonModal.tsx # Side-by-side miniature SVG & metric comparison
     │       ├── TestRunnerModal.tsx # In-app benchmark verification matrix (5 cases)
     │       └── HelpModal.tsx      # Mathematical & structural reference modal
     └── tests/
-        └── geometry.test.ts       # Node/tsx suite (benchmarks, scales 1e-200..1e200, mutations/counterexamples, Path A vs B)
+        ├── geometry.test.ts                  # Core invariants, scales 1e-200..1e200, mutations, Path A vs B
+        ├── areaDeformation.test.ts           # Module 05 area deformation & AREA-01..08 checks
+        └── canonicalAndCoordinates.test.ts   # Canonical equivalence, zoom 0.01..1000, fit/resize/grid invariance
 ```
 
 ---
@@ -109,13 +120,14 @@ User Input (Mouse Drag on A/B | Sliders | Numeric Inputs | Presets | Symmetry Sw
 ## 4. Construction & Rendering Algorithms
 
 ### 4.1 Coordinate Mapping (`src/geometry/transforms.ts`)
-- `toScreen(p, origin, scale)` converts mathematical coordinates $(x, y)$ into SVG pixel coordinates $(x_{\text{origin}} + x \cdot s, y_{\text{origin}} - y \cdot s)$.
-- `toMath(screenP, origin, scale)` inverts the mapping during pointer drag events.
+- `ViewportState` encapsulates `{ origin, scale, width, height }` with `scale ∈ [1e-4, 1e6]` px/unit.
+- `worldToScreen` / `toScreen` and `screenToWorld` / `toMath` project between Cartesian $\mathbb{R}^2$ and SVG pixels.
+- `computeFigureBounds` + `fitViewportToBounds` compute proportional margins for arbitrary scales (`0.003`..`400+`), `preserveCenterOnResize` preserves zoom and world center across container resizes, and `selectAdaptiveGridStep` picks `1-2-5 × 10^k` ticks with a DOM density safety cap.
 
 ### 4.2 Axis-Constrained Dragging (`GeometryBoard.tsx`)
-- Vertex $O$ has no drag handler and remains fixed at $(0, 0)$.
-- Dragging vertex $A$ projects cursor screen coordinates via `toMath`, discards the $x$-component, and clamps $y \in [0.5, 15]$ rounded to $0.1$, guaranteeing $A = (0, a)$ stays on $+Oy$.
-- Dragging vertex $B$ discards the $y$-component and clamps $x \in [0.5, 15]$ rounded to $0.1$, guaranteeing $B = (b, 0)$ stays on $+Ox$.
+- Vertex $O$ has no drag handler and remains fixed at $(0, 0)$ (canonical $C$).
+- Dragging vertex $A$ projects cursor screen coordinates via `screenToWorld`, discards the $x$-component, and applies scale-aware snapping along $+Oy$, guaranteeing $A = (0, a)$.
+- Dragging vertex $B$ discards the $y$-component and applies scale-aware snapping along $+Ox$, guaranteeing $B = (b, 0)$.
 - History snapshots are pushed on `pointerup` (`onCommitDrag`) rather than every intermediate `pointermove` frame so Undo/Redo steps remain discrete and clean.
 
 ### 4.3 Snapshot Export (`App.tsx`)

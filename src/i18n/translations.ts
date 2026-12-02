@@ -40,12 +40,18 @@ export interface Translations {
     l2: string;
     l3: string;
     grid: string;
+    gridStep: string;
+    gridAuto: string;
     labels: string;
     angles: string;
     altitude: string;
     compareSc: string;
     proofEuclid: string;
     proofBhaskara: string;
+    fitViewTitle: string;
+    resetViewTitle: string;
+    zoomInTitle: string;
+    zoomOutTitle: string;
     dragHint: string;
     hoverDefault: string;
   };
@@ -58,6 +64,7 @@ export interface Translations {
     symDesc: string;
     horizDesc: string;
     vertDesc: string;
+    canonicalNotation: string;
   };
 }
 
@@ -97,12 +104,18 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       l2: 'L2 Орт 45°',
       l3: 'L3 Ромб (L=c)',
       grid: 'Сетка',
+      gridStep: 'Шаг',
+      gridAuto: 'Авто',
       labels: 'Метки',
       angles: 'Углы',
       altitude: 'Высота',
       compareSc: 'Сравнить с Sc',
       proofEuclid: 'Евклид (Мельница)',
       proofBhaskara: 'Разложение (a+b)²',
+      fitViewTitle: 'Вписать конструкцию в экран',
+      resetViewTitle: 'Сбросить вид (подогнать масштаб)',
+      zoomInTitle: 'Увеличить масштаб',
+      zoomOutTitle: 'Уменьшить масштаб',
       dragHint: 'Тяните A по вертикали или B по горизонтали · Прокрутка для зума',
       hoverDefault: 'Наведите на вершину или сторону для инспекции',
     },
@@ -115,6 +128,7 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       symDesc: 'Катеты равны (a = b). Ромб является идеальным квадратом, все углы 90°.',
       horizDesc: 'Горизонтальный катет длиннее. Угол φ_A острый, угол φ_B тупой.',
       vertDesc: 'Вертикальный катет длиннее. Угол φ_A тупой, угол φ_B острый.',
+      canonicalNotation: 'Каноническое соответствие (CANONICAL_OPPOSITE_SIDE_V1)',
     },
   },
   uk: {
@@ -152,12 +166,18 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       l2: 'L2 Орт 45°',
       l3: 'L3 Ромб (L=c)',
       grid: 'Сітка',
+      gridStep: 'Крок',
+      gridAuto: 'Авто',
       labels: 'Позначки',
       angles: 'Кути',
       altitude: 'Висота',
       compareSc: 'Порівняти з Sc',
       proofEuclid: 'Евклід (Млин)',
       proofBhaskara: 'Розкладання (a+b)²',
+      fitViewTitle: 'Вписати конструкцію в екран',
+      resetViewTitle: 'Скинути вигляд (підігнати масштаб)',
+      zoomInTitle: 'Збільшити масштаб',
+      zoomOutTitle: 'Зменшити масштаб',
       dragHint: 'Тягніть A по вертикалі або B по горизонталі · Прокрутка для зуму',
       hoverDefault: 'Наведіть на вершину або сторону для інспекції',
     },
@@ -170,6 +190,7 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       symDesc: 'Катети рівні (a = b). Ромб є ідеальним квадратом, усі кути 90°.',
       horizDesc: 'Горизонтальний катет довший. Кут φ_A гострий, кут φ_B тупий.',
       vertDesc: 'Вертикальний катет довший. Кут φ_A тупий, кут φ_B гострий.',
+      canonicalNotation: 'Канонічна відповідність (CANONICAL_OPPOSITE_SIDE_V1)',
     },
   },
   en: {
@@ -207,12 +228,18 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       l2: 'L2 Unit 45°',
       l3: 'L3 Rhombus (L=c)',
       grid: 'Grid',
+      gridStep: 'Step',
+      gridAuto: 'Auto',
       labels: 'Labels',
       angles: 'Angles',
       altitude: 'Altitude',
       compareSc: 'Compare w/ Sc',
       proofEuclid: 'Euclid (Windmill)',
       proofBhaskara: 'Dissection (a+b)²',
+      fitViewTitle: 'Fit construction to view',
+      resetViewTitle: 'Reset view (auto fit)',
+      zoomInTitle: 'Zoom in',
+      zoomOutTitle: 'Zoom out',
       dragHint: 'Drag A vertically or B horizontally · Scroll to zoom',
       hoverDefault: 'Hover any vertex or segment to inspect',
     },
@@ -225,6 +252,7 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       symDesc: 'Equal legs (a = b). Rhombus becomes an exact square, all angles 90°.',
       horizDesc: 'Horizontal leg is longer. Angle φ_A is acute, angle φ_B is obtuse.',
       vertDesc: 'Vertical leg is longer. Angle φ_A is obtuse, angle φ_B is acute.',
+      canonicalNotation: 'Canonical Correspondence (CANONICAL_OPPOSITE_SIDE_V1)',
     },
   },
 };

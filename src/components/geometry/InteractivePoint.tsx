@@ -5,6 +5,7 @@
 
 import React, { useState } from 'react';
 import { HoveredObject, Point2D } from '../../types/geometry.ts';
+import { formatAdaptiveNumber, formatPoint } from '../../geometry/transforms.ts';
 
 interface InteractivePointProps {
   id: string;
@@ -34,7 +35,7 @@ export const InteractivePoint: React.FC<InteractivePointProps> = ({
   const [isHovered, setIsHovered] = useState(false);
 
   const radius = isDragging ? 8 : isHovered ? 7 : 5.5;
-  const labelText = `${name} (${mathCoord.x.toFixed(1)}, ${mathCoord.y.toFixed(1)})`;
+  const labelText = `${name} (${formatAdaptiveNumber(mathCoord.x, 1)}, ${formatAdaptiveNumber(mathCoord.y, 1)})`;
   const boxWidth = Math.max(66, labelText.length * 6.8 + 12);
 
   const handleEnter = () => {
@@ -42,11 +43,11 @@ export const InteractivePoint: React.FC<InteractivePointProps> = ({
     onHoverObject?.({
       id,
       title: `Вершина ${name}`,
-      details: `Координаты: (${mathCoord.x.toFixed(2)}, ${mathCoord.y.toFixed(2)}) · ${
+      details: `Координаты: ${formatPoint(mathCoord, 2)} · ${
         axisConstraint === 'y-axis'
-          ? 'Перемещение по вертикальной оси (x = 0)'
+          ? 'Перемещение по вертикальной оси (x = 0, канон. сторона sideB = a)'
           : axisConstraint === 'x-axis'
-          ? 'Перемещение по горизонтальной оси (y = 0)'
+          ? 'Перемещение по горизонтальной оси (y = 0, канон. сторона sideA = b)'
           : 'Фиксированная вершина'
       }`,
       category: 'vertex',

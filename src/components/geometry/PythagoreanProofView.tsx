@@ -10,7 +10,7 @@ import {
   Point2D,
   ProofVariant,
 } from '../../types/geometry.ts';
-import { toScreen } from '../../geometry/transforms.ts';
+import { formatAdaptiveNumber, toScreen } from '../../geometry/transforms.ts';
 
 interface PythagoreanProofViewProps {
   calc: PythagoreanPantsCalculations;
@@ -116,7 +116,7 @@ export const PythagoreanProofView: React.FC<PythagoreanProofViewProps> = ({
             onHoverObject?.({
               id: 'bhaskara-square-c2',
               title: 'Центральный квадрат (a+b)² - 2ab = c²',
-              details: `Площадь внешнего квадрата ${(a + b).toFixed(2)}² = ${((a + b) ** 2).toFixed(2)}, минус 4 треугольника (${(2 * a * b).toFixed(2)}) = ${calc.areaSquareHypotenuse.toFixed(2)}`,
+              details: `Площадь внешнего квадрата ${formatAdaptiveNumber(a + b, 2)}² = ${formatAdaptiveNumber((a + b) ** 2, 2)}, минус 4 треугольника (${formatAdaptiveNumber(2 * a * b, 2)}) = ${formatAdaptiveNumber(calc.areaSquareHypotenuse, 2)}`,
               category: 'polygon',
             })
           }
@@ -130,7 +130,7 @@ export const PythagoreanProofView: React.FC<PythagoreanProofViewProps> = ({
           dominantBaseline="middle"
           className="text-xs font-mono font-bold fill-emerald-950 select-none pointer-events-none"
         >
-          c² = (a+b)² - 2ab = {calc.areaSquareHypotenuse.toFixed(1)}
+          c² = (a+b)² - 2ab = {formatAdaptiveNumber(calc.areaSquareHypotenuse, 1)}
         </text>
       </g>
     );
@@ -158,7 +158,7 @@ export const PythagoreanProofView: React.FC<PythagoreanProofViewProps> = ({
           onHoverObject?.({
             id: 'euclid-Qa',
             title: 'Квадрат Qa = a²',
-            details: `Площадь a² = ${squareA.area.toFixed(2)} равна левому прямоугольнику S₁ внутри квадрата гипотенузы`,
+            details: `Площадь a² = ${formatAdaptiveNumber(squareA.area, 2)} равна левому прямоугольнику S₁ внутри квадрата гипотенузы`,
             category: 'polygon',
           })
         }
@@ -171,7 +171,7 @@ export const PythagoreanProofView: React.FC<PythagoreanProofViewProps> = ({
         dominantBaseline="middle"
         className="text-xs font-mono font-bold fill-amber-900 select-none pointer-events-none"
       >
-        a² = {squareA.area.toFixed(1)}
+        a² = {formatAdaptiveNumber(squareA.area, 1)}
       </text>
 
       {/* Square Qb on horizontal leg */}
@@ -186,7 +186,7 @@ export const PythagoreanProofView: React.FC<PythagoreanProofViewProps> = ({
           onHoverObject?.({
             id: 'euclid-Qb',
             title: 'Квадрат Qb = b²',
-            details: `Площадь b² = ${squareB.area.toFixed(2)} равна правому прямоугольнику S₂ внутри квадрата гипотенузы`,
+            details: `Площадь b² = ${formatAdaptiveNumber(squareB.area, 2)} равна правому прямоугольнику S₂ внутри квадрата гипотенузы`,
             category: 'polygon',
           })
         }
@@ -199,7 +199,7 @@ export const PythagoreanProofView: React.FC<PythagoreanProofViewProps> = ({
         dominantBaseline="middle"
         className="text-xs font-mono font-bold fill-blue-900 select-none pointer-events-none"
       >
-        b² = {squareB.area.toFixed(1)}
+        b² = {formatAdaptiveNumber(squareB.area, 1)}
       </text>
 
       {/* Square Qc on Hypotenuse */}
@@ -214,7 +214,7 @@ export const PythagoreanProofView: React.FC<PythagoreanProofViewProps> = ({
           onHoverObject?.({
             id: 'euclid-Qc',
             title: 'Квадрат на гипотенузе Qc = c²',
-            details: `Площадь c² = ${calc.areaSquareHypotenuse.toFixed(2)} = ${squareA.area.toFixed(2)} + ${squareB.area.toFixed(2)}`,
+            details: `Площадь c² = ${formatAdaptiveNumber(calc.areaSquareHypotenuse, 2)} = ${formatAdaptiveNumber(squareA.area, 2)} + ${formatAdaptiveNumber(squareB.area, 2)}`,
             category: 'polygon',
           })
         }
@@ -257,14 +257,14 @@ export const PythagoreanProofView: React.FC<PythagoreanProofViewProps> = ({
             y={(pA.y + pH_far.y) / 2 - 8}
             className="text-[11px] font-mono font-semibold fill-amber-700 select-none pointer-events-none"
           >
-            S₁ = a² ({squareA.area.toFixed(1)})
+            S₁ = a² ({formatAdaptiveNumber(squareA.area, 1)})
           </text>
           <text
             x={(pB.x + pH_far.x) / 2 + 8}
             y={(pB.y + pH_far.y) / 2 + 12}
             className="text-[11px] font-mono font-semibold fill-blue-700 select-none pointer-events-none"
           >
-            S₂ = b² ({squareB.area.toFixed(1)})
+            S₂ = b² ({formatAdaptiveNumber(squareB.area, 1)})
           </text>
         </>
       )}
@@ -275,7 +275,7 @@ export const PythagoreanProofView: React.FC<PythagoreanProofViewProps> = ({
         textAnchor="middle"
         className="text-xs font-mono font-bold fill-emerald-900 select-none pointer-events-none"
       >
-        c² = a² + b² = {calc.areaSquareHypotenuse.toFixed(1)}
+        c² = a² + b² = {formatAdaptiveNumber(calc.areaSquareHypotenuse, 1)}
       </text>
     </g>
   );

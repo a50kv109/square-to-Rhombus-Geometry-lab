@@ -89,6 +89,7 @@ export const GeometryBoard: React.FC<GeometryBoardProps> = ({
     )
   );
   const didInitialFitRef = useRef(false);
+  const [hasMeasured, setHasMeasured] = useState(false);
 
   // Dragging states
   const [activeDrag, setActiveDrag] = useState<'A' | 'B' | 'pan' | null>(null);
@@ -117,6 +118,7 @@ export const GeometryBoard: React.FC<GeometryBoardProps> = ({
         const { width, height } = entry.contentRect;
         if (width > 0 && height > 0) {
           setViewport((prev) => preserveCenterOnResize(prev, width, height));
+          setHasMeasured(true);
         }
       }
     });
@@ -134,13 +136,13 @@ export const GeometryBoard: React.FC<GeometryBoardProps> = ({
     );
   }, [calc, activeModule, showSquareHypotenuse]);
 
-  // Fit cleanly on initial mount once container dimensions exceed 100px
+  // Fit cleanly on initial mount once container dimensions have been measured
   useEffect(() => {
-    if (!didInitialFitRef.current && viewport.width > 100 && viewport.height > 100) {
+    if (hasMeasured && !didInitialFitRef.current && viewport.width > 100 && viewport.height > 100) {
       didInitialFitRef.current = true;
       handleFitView();
     }
-  }, [viewport.width, viewport.height, handleFitView]);
+  }, [hasMeasured, viewport.width, viewport.height, handleFitView]);
 
   const handlePointerDownA = (e: React.PointerEvent) => {
     e.stopPropagation();
@@ -206,19 +208,25 @@ export const GeometryBoard: React.FC<GeometryBoardProps> = ({
     }
   };
 
-  const handleWheel = (e: React.WheelEvent) => {
-    e.preventDefault();
-    if (!svgRef.current) return;
+  // Non-passive native wheel listener so preventDefault() never triggers passive-listener warnings
+  useEffect(() => {
+    const svgEl = svgRef.current;
+    if (!svgEl) return;
 
-    const zoomFactor = e.deltaY < 0 ? 1.12 : 0.89;
-    const rect = svgRef.current.getBoundingClientRect();
-    const anchorScreen: Point2D = {
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top,
+    const onNativeWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      const zoomFactor = e.deltaY < 0 ? 1.12 : 0.89;
+      const rect = svgEl.getBoundingClientRect();
+      const anchorScreen: Point2D = {
+        x: e.clientX - rect.left,
+        y: e.clientY - rect.top,
+      };
+      setViewport((prev) => zoomViewportAtScreenPoint(prev, anchorScreen, zoomFactor));
     };
 
-    setViewport((prev) => zoomViewportAtScreenPoint(prev, anchorScreen, zoomFactor));
-  };
+    svgEl.addEventListener('wheel', onNativeWheel, { passive: false });
+    return () => svgEl.removeEventListener('wheel', onNativeWheel);
+  }, [svgRef]);
 
   const zoomAroundCenter = (factor: number) => {
     setViewport((prev) =>
@@ -440,7 +448,6 @@ export const GeometryBoard: React.FC<GeometryBoardProps> = ({
         onPointerDown={handleBackgroundPointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerUp}
-        onWheel={handleWheel}
       >
         <CoordinateGrid
           width={viewport.width}

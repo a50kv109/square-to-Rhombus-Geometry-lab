@@ -223,4 +223,73 @@ assert.equal(formatGridTick(0.003, 0.001), '0.003');
 assert.equal(formatAdaptiveNumber(0.003, 2), '0.003');
 assert.equal(formatPoint({ x: 0, y: 0.004 }, 2), '(0, 0.004)');
 
+// 8. Extreme numerical range & float64 overflow/underflow boundary tests (1e-200 .. 1e200)
+const extremeFiniteCases: Array<[number, number]> = [
+  [1e-160, 2e-160],
+  [1e-12, 3e-12],
+  [1, 1e10],
+  [1e-100, 1e100],
+  [1e150, 1e150],
+];
+
+for (const [ea, eb] of extremeFiniteCases) {
+  const pants = calculatePythagoreanPants(ea, eb);
+  const { canonical, mapping } = verifyCanonicalEquivalence(pants, 1e-12);
+  assert.equal(
+    mapping.overallEquivalencePassed,
+    true,
+    `Canonical extreme finite equivalence failed for (${ea}, ${eb}): maxDeviation=${mapping.maxDeviation}`
+  );
+  assert.ok(Number.isFinite(canonical.triangle.sideC), `sideC not finite for (${ea}, ${eb})`);
+  assert.ok(Number.isFinite(canonical.triangle.shapeRatio), `shapeRatio not finite for (${ea}, ${eb})`);
+  assert.ok(Number.isFinite(canonical.areaRhombus), `areaRhombus not finite for (${ea}, ${eb})`);
+  assert.ok(Number.isFinite(canonical.d1) && Number.isFinite(canonical.d2), `diagonals not finite for (${ea}, ${eb})`);
+  assert.ok(Number.isFinite(canonical.etaS) && Number.isFinite(canonical.etaL), `etaS/etaL not finite for (${ea}, ${eb})`);
+}
+
+// 8a. Quadratic L^2 underflow boundary at 1e-200: L^1 & dimensionless quantities remain finite and exact
+{
+  const tinyPants = calculatePythagoreanPants(1e-200, 1e-200);
+  const tinyCanon = toCanonicalFromPants(tinyPants);
+  assert.ok(Number.isFinite(tinyCanon.triangle.sideC) && tinyCanon.triangle.sideC > 0);
+  assert.ok(Number.isFinite(tinyCanon.d1) && Number.isFinite(tinyCanon.d2));
+  assert.ok(Number.isFinite(tinyCanon.height) && Number.isFinite(tinyCanon.triangle.altitude));
+  assert.equal(tinyCanon.triangle.sideC, tinyPants.sideLength);
+  assert.equal(tinyCanon.triangle.shapeRatio, 1);
+  assert.equal(tinyCanon.q, 0);
+  assert.equal(tinyCanon.etaS, 1);
+  assert.equal(tinyCanon.etaL, 1);
+  assert.equal(tinyCanon.areaRhombus, 0);
+  assert.equal(tinyPants.areaRhombus, 0);
+}
+
+// 8b. Quadratic L^2 overflow boundary at 1e200: L^1 & scale-invariant quantities remain finite & equivalent
+{
+  const hugePants = calculatePythagoreanPants(1e200, 1e200);
+  const hugeCanon = toCanonicalFromPants(hugePants);
+  const { mapping } = verifyCanonicalEquivalence(hugePants, 1e-12);
+
+  assert.ok(Number.isFinite(hugeCanon.triangle.sideC), 'sideC must remain finite at 1e200');
+  assert.ok(Number.isFinite(hugeCanon.d1) && Number.isFinite(hugeCanon.d2), 'd1/d2 must remain finite at 1e200');
+  assert.ok(Number.isFinite(hugeCanon.height) && Number.isFinite(hugeCanon.triangle.altitude), 'heights must remain finite at 1e200');
+  assert.ok(
+    Number.isFinite(hugeCanon.A_prime.x) &&
+      Number.isFinite(hugeCanon.A_prime.y) &&
+      Number.isFinite(hugeCanon.B_prime.x) &&
+      Number.isFinite(hugeCanon.B_prime.y),
+    'rhombus vertices A_prime/B_prime must remain finite at 1e200'
+  );
+  assert.equal(hugeCanon.triangle.sideC, hugePants.sideLength);
+  assert.equal(hugeCanon.triangle.shapeRatio, hugePants.t);
+  assert.equal(hugeCanon.phiA_deg, hugePants.phiA_deg);
+  assert.equal(hugeCanon.phiB_deg, hugePants.phiB_deg);
+  assert.equal(hugeCanon.etaS, hugePants.etaS);
+  assert.equal(hugeCanon.etaL, hugePants.etaL);
+
+  // Quadratic areas overflow float64 cleanly to Infinity and equivalence must NOT falsely pass
+  assert.equal(hugeCanon.areaRhombus, Infinity);
+  assert.equal(hugeCanon.areaSquareHypotenuse, Infinity);
+  assert.equal(mapping.overallEquivalencePassed, false);
+}
+
 console.log('All Canonical Geometry & Adaptive Coordinate System tests passed!');

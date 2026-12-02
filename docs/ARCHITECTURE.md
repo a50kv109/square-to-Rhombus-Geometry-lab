@@ -22,7 +22,7 @@ The repository enforces a strict separation between the **pure analytical comput
 ├── index.html                     # Entry HTML, Google Fonts (Plus Jakarta Sans, JetBrains Mono), KaTeX CSS
 ├── metadata.json                  # AI Studio applet metadata
 ├── package.json                   # Package manifest, Vite scripts, test script (tsx)
-├── LICENSE                        # Apache License 2.0
+├── LICENSE                        # MIT License
 ├── README.md                      # Bilingual scientific-engineering documentation (RU + EN)
 ├── docs/
 │   ├── MATHEMATICAL_SPEC_v1.0.md       # Formal mathematical model, 9 invariants, float64 boundaries

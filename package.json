@@ -2,6 +2,8 @@
   "name": "pythagoras-geometry-lab",
   "private": true,
   "version": "1.0.0",
+  "license": "MIT",
+  "author": "Andrey Alekseevich Artsybashev",
   "description": "Interactive analytical geometry research stand for the deterministic Pythagorean Pants rhombus construction, asymmetry metrics (q, A, etaS), and invariant verification.",
   "type": "module",
   "scripts": {

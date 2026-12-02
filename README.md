@@ -1,8 +1,10 @@
 # Pythagoras Geometry Lab
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 **Интерактивный математический исследовательский стенд: детерминированное построение ромба на гипотенузе через направляющие диагонали квадратов на катетах («Пифагоровы штаны»)**
 
-[Русская версия](#русская-версия) · [English Version](#english-version) · [Спецификация (`MATHEMATICAL_SPEC_v1.0.md`)](docs/MATHEMATICAL_SPEC_v1.0.md) · [Математическое обоснование (`MATHEMATICAL_FOUNDATION_v1.0.md`)](docs/MATHEMATICAL_FOUNDATION_v1.0.md) · [Паспорта 9 инвариантов (`INVARIANT_PROOFS_v1.0.md`)](docs/INVARIANT_PROOFS_v1.0.md) · [Численный анализ (`NUMERICAL_ANALYSIS_v1.0.md`)](docs/NUMERICAL_ANALYSIS_v1.0.md) · [Матрица верификации (`VERIFICATION_MATRIX_v1.0.md`)](docs/VERIFICATION_MATRIX_v1.0.md) · [Архитектура (`ARCHITECTURE.md`)](docs/ARCHITECTURE.md)
+[Русская версия](#русская-версия) · [English Version](#english-version) · [Спецификация (`MATHEMATICAL_SPEC_v1.0.md`)](docs/MATHEMATICAL_SPEC_v1.0.md) · [Математическое обоснование (`MATHEMATICAL_FOUNDATION_v1.0.md`)](docs/MATHEMATICAL_FOUNDATION_v1.0.md) · [Паспорта 9 инвариантов (`INVARIANT_PROOFS_v1.0.md`)](docs/INVARIANT_PROOFS_v1.0.md) · [Численный анализ (`NUMERICAL_ANALYSIS_v1.0.md`)](docs/NUMERICAL_ANALYSIS_v1.0.md) · [Матрица верификации (`VERIFICATION_MATRIX_v1.0.md`)](docs/VERIFICATION_MATRIX_v1.0.md) · [Архитектура (`ARCHITECTURE.md`)](docs/ARCHITECTURE.md) · [License (`MIT`)](LICENSE)
 
 ---
 
@@ -214,7 +216,14 @@ npm test
 
 ### 17. Лицензия и авторство
 
-Проект распространяется по лицензии **Apache License 2.0** — см. файл [`LICENSE`](LICENSE).
+Проект распространяется по свободной лицензии **MIT License** — см. файл [`LICENSE`](LICENSE).
+
+Исходный код, архитектура и документация могут свободно копироваться, изменяться, использоваться для создания ремиксов и производных проектов, а также повторно применяться в исследовательских, образовательных и коммерческих разработках при условии сохранения уведомления об авторских правах и текста лицензии MIT.
+
+- **Original Project Author: Andrey Alekseevich Artsybashev** (Первоначальный автор проекта: Андрей Алексеевич Арцыбашев)
+- `Copyright (c) 2026 Andrey Alekseevich Artsybashev`
+
+> Указание авторства относится к программному стенду, его вычислительной архитектуре и исходной проектной организации и не означает притязаний на теорему Пифагора, классическое математическое знание или исторические геометрические принципы.
 
 ---
 ---
@@ -427,4 +436,11 @@ Executes `tsx src/tests/geometry.test.ts`, verifying:
 
 ### 17. License and Authorship
 
-Distributed under the **Apache License 2.0** — see [`LICENSE`](LICENSE).
+Distributed under the **MIT License** — see [`LICENSE`](LICENSE).
+
+This project is an open engineering and mathematical foundation that researchers and developers may freely copy, modify, remix, extend, and reuse in academic, open-source, or commercial software projects, provided that the copyright notice and the MIT License permission notice are preserved.
+
+- **Original Project Author: Andrey Alekseevich Artsybashev**
+- `Copyright (c) 2026 Andrey Alekseevich Artsybashev`
+
+> This attribution identifies the original creator of this software project and its initial engineering concept and organization; it does not imply ownership of the Pythagorean theorem, classical mathematical knowledge, or historical geometric principles.

@@ -1,6 +1,6 @@
 /**
  * @license
- * SPDX-License-Identifier: Apache-2.0
+ * SPDX-License-Identifier: MIT
  */
 
 import { InvariantValidation, Point2D, PythagoreanPantsCalculations, Vector2D } from '../types/geometry.ts';

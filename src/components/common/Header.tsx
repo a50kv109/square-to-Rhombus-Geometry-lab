@@ -30,11 +30,12 @@ export const Header: React.FC<HeaderProps> = ({
     { id: 'module_pythagoras', label: t.modules.pythagoras },
     { id: 'module_pants', label: t.modules.pants },
     { id: 'module_experiments', label: t.modules.experiments },
+    { id: 'module_area_deformation', label: t.modules.areaDeformation },
   ];
 
   return (
     <header className="bg-white border-b border-slate-200 shrink-0">
-      <div className="flex items-center justify-between gap-4 lg:gap-8 px-4 lg:px-6 py-3">
+      <div className="flex items-center justify-between gap-3 lg:gap-6 px-4 lg:px-6 py-3">
         {/* Zone 1: Single text element wordmark */}
         <div className="flex items-center whitespace-nowrap shrink-0">
           <span className="text-base font-bold tracking-tight text-slate-900 font-sans">
@@ -42,8 +43,8 @@ export const Header: React.FC<HeaderProps> = ({
           </span>
         </div>
 
-        {/* Zone 2: 4 concise single-line navigation tabs (desktop) */}
-        <nav className="hidden md:flex items-center gap-6 text-xs font-semibold text-slate-600">
+        {/* Zone 2: 5 concise single-line navigation tabs (desktop) */}
+        <nav className="hidden lg:flex items-center gap-4 xl:gap-5 text-xs font-semibold text-slate-600">
           {modules.map((m) => (
             <button
               key={m.id}
@@ -88,8 +89,8 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
       </div>
 
-      {/* Mobile horizontal module tabs */}
-      <div className="flex md:hidden items-center gap-1 px-4 pb-2 overflow-x-auto">
+      {/* Mobile/tablet horizontal module tabs */}
+      <div className="flex lg:hidden items-center gap-1 px-4 pb-2 overflow-x-auto">
         {modules.map((m) => (
           <button
             key={m.id}

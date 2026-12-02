@@ -117,7 +117,12 @@ export interface PresetConfiguration {
   category: 'symmetry' | 'classical' | 'extreme' | 'benchmark';
 }
 
-export type ActiveModuleId = 'module_triangle' | 'module_pythagoras' | 'module_pants' | 'module_experiments';
+export type ActiveModuleId =
+  | 'module_triangle'
+  | 'module_pythagoras'
+  | 'module_pants'
+  | 'module_experiments'
+  | 'module_area_deformation';
 
 export type DisplayMode = 'school' | 'research';
 

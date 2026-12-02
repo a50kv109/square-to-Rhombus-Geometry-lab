@@ -12,6 +12,7 @@ export interface Translations {
     pythagoras: string;
     pants: string;
     experiments: string;
+    areaDeformation: string;
   };
   actions: {
     compare: string;
@@ -68,6 +69,7 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       pythagoras: '02. Теорема Пифагора',
       pants: '03. «Пифагоровы штаны»',
       experiments: '04. Эксперименты',
+      areaDeformation: '05. Деформация площади',
     },
     actions: {
       compare: 'Сравнить',
@@ -122,6 +124,7 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       pythagoras: '02. Теорема Піфагора',
       pants: '03. «Піфагорові штани»',
       experiments: '04. Експерименти',
+      areaDeformation: '05. Деформація площі',
     },
     actions: {
       compare: 'Порівняти',
@@ -176,6 +179,7 @@ export const TRANSLATIONS: Record<LanguageCode, Translations> = {
       pythagoras: '02. Pythagorean Theorem',
       pants: '03. Pythagorean Pants',
       experiments: '04. Experiments',
+      areaDeformation: '05. Area Deformation',
     },
     actions: {
       compare: 'Compare',

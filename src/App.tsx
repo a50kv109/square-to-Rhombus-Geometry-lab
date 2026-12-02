@@ -19,6 +19,7 @@ import { HelpModal } from './components/panels/HelpModal.tsx';
 import { ModuleRightTriangle } from './components/modules/ModuleRightTriangle.tsx';
 import { ModulePythagoreanTheorem } from './components/modules/ModulePythagoreanTheorem.tsx';
 import { ModuleExperiments } from './components/modules/ModuleExperiments.tsx';
+import { ModuleAreaDeformation } from './components/modules/ModuleAreaDeformation.tsx';
 
 interface HistoryEntry {
   a: number;
@@ -301,6 +302,10 @@ export default function App() {
 
             {activeModule === 'module_experiments' && (
               <ModuleExperiments calc={calc} onSetBoth={(na, nb) => handleSetBoth(na, nb, true)} />
+            )}
+
+            {activeModule === 'module_area_deformation' && (
+              <ModuleAreaDeformation calc={calc} onSetBoth={(na, nb) => handleSetBoth(na, nb, true)} />
             )}
 
             <ResearchPanel

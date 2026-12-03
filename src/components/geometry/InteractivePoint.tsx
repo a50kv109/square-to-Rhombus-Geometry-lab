@@ -78,7 +78,7 @@ export const InteractivePoint: React.FC<InteractivePointProps> = ({
           r={radius + 8}
           fill={color}
           fillOpacity={isDragging ? 0.35 : 0.2}
-          className="transition-all"
+          className="transition-[r,fill-opacity] duration-75"
         />
       )}
 
@@ -119,7 +119,7 @@ export const InteractivePoint: React.FC<InteractivePointProps> = ({
         fill={color}
         stroke="#ffffff"
         strokeWidth="2.5"
-        className="transition-all duration-75 shadow-sm"
+        className="transition-[r] duration-75 shadow-sm"
       />
 
       {/* Label and coordinates */}
